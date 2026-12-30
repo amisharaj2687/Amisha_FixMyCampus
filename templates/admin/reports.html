@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Maintenance report — FixMyCampus{% endblock %}
+{% block content %}
+<div class="fmc-mono-tag">ANALYTICS &amp; AUDIT EXPORT</div>
+<h1 class="h3 fw-bold text-white mb-4">Maintenance report</h1>
+
+<form method="get" action="{{ url_for('reports.index') }}" class="row g-2 align-items-end mb-4">
+  <div class="col-6 col-md-3">
+    <label for="dateFrom" class="form-label small fw-semibold mb-1">Created from</label>
+    <input id="dateFrom" type="date" name="date_from" value="{{ filters.date_from }}" class="form-control" />
+  </div>
+  <div class="col-6 col-md-3">
+    <label for="dateTo" class="form-label small fw-semibold mb-1">Created to</label>
+    <input id="dateTo" type="date" name="date_to" value="{{ filters.date_to }}" class="form-control" />
+  </div>
+  <div class="col-md-3">
+    <label for="deptSelect" class="form-label small fw-semibold mb-1">Department / Category</label>
+    <select id="deptSelect" name="category_id" class="form-select">
+      <option value="">All</option>
+      {% for cat in categories %}
+        <option value="{{ cat.id }}" {% if filters.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3 d-flex gap-2">
+    <button type="submit" class="btn btn-outline-primary fw-semibold flex-grow-1">Apply</button>
+    <a href="{{ url_for('reports.export_csv', date_from=filters.date_from, date_to=filters.date_to, category_id=filters.category_id or '', status=filters.status) }}" class="btn btn-primary fw-semibold flex-grow-1">Export CSV</a>
+  </div>
+</form>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card p-3">
+      <div class="text-secondary small">Reports</div>
+      <div class="fs-2 fw-bold">{{ summary.total_count }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card p-3">
+      <div class="text-secondary small">Open</div>
+      <div class="fs-2 fw-bold">{{ summary.open_count }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card p-3">
+      <div class="text-secondary small">Resolution rate</div>
+      <div class="fs-2 fw-bold">{{ summary.resolution_rate_pct }}%</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card p-3">
+      <div class="text-secondary small">Mean time</div>
+      <div class="fs-2 fw-bold">{{ summary.avg_resolution_hours if summary.avg_resolution_hours is not none else "N/A" }}{% if summary.avg_resolution_hours is not none %} h{% endif %}</div>
+    </div>
+  </div>
+</div>
+
+<div class="fmc-card p-4 mb-4">
+  <div class="row g-4 align-items-center">
+    <div class="col-md-8">
+      <h2 class="h6 fw-bold mb-3">Complaints by category</h2>
+      {% for cat_name, count, pct in summary.category_breakdown %}
+        <div class="row align-items-center mb-2 g-2">
+          <div class="col-4 col-sm-3 small fw-semibold">{{ cat_name }}</div>
+          <div class="col-6 col-sm-7">
+            <progress class="fmc-progress" value="{{ pct }}" max="100" aria-label="{{ cat_name }}">{{ pct }}%</progress>
+          </div>
+          <div class="col-2 small fw-semibold">{{ count }}</div>
+        </div>
+      {% else %}
+        <p class="text-secondary small mb-0">No matching complaints in this range.</p>
+      {% endfor %}
+    </div>
+    <div class="col-md-4 border-md-start">
+      <div class="fw-bold text-success mb-1">{{ summary.closed_count }} closed</div>
+      <div class="small text-secondary mb-1">{{ summary.awaiting_review_count }} awaiting review</div>
+      <div class="small text-secondary mb-1">{{ summary.resolved_or_closed_count }} of {{ summary.total_count }} resolved</div>
+      <div class="small text-secondary">{{ summary.total_resolution_hours }} h across {{ summary.resolved_duration_count }} cases</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ complaint.reference_code }} — {{ complaint.location_detail }}{% endblock %}
+{% block content %}
+{% set status_slug = complaint.status|lower|replace(' ', '-') %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">{{ complaint.reference_code }} &nbsp;/&nbsp; {{ complaint.location_detail }}</h1>
+    <p class="text-secondary small mb-0">
+      {{ complaint.category.name }} &nbsp;/&nbsp;
+      {{ complaint.priority }} priority
+      {% if started_event %}
+        &nbsp;/&nbsp; Started {{ started_event.created_at.strftime('%Y-%m-%d at %H:%M') }}
+      {% endif %}
+    </p>
+  </div>
+  <span class="status-pill status-{{ status_slug }}">{{ complaint.status }}</span>
+</div>
+
+<div class="fmc-card p-4 mb-4">
+  <h2 class="h5 fw-bold mb-2">{{ complaint.title }}</h2>
+  <p class="small text-secondary mb-2"><strong>Location:</strong> {{ complaint.building.name }}, {{ complaint.location_detail }}</p>
+  <p class="mb-2">{{ complaint.description }}</p>
+  {% if assignment_note %}
+    <div class="fmc-subbox small mb-2"><strong class="text-info">Admin assignment note:</strong> {{ assignment_note }}</div>
+  {% endif %}
+  {% if complaint.photo_filename %}
+    <a href="{{ url_for('uploads.get_uploaded_photo', complaint_id=complaint.id, filename=complaint.photo_filename) }}" target="_blank" class="fw-semibold text-decoration-none small">
+      View reported photo
+    </a>
+  {% endif %}
+</div>
+
+{% if complaint.status == "Assigned" %}
+  <div class="fmc-card p-4 mb-4">
+    <h2 class="h5 fw-bold mb-3">Accept and start work</h2>
+    <form method="post" action="{{ url_for('staff.start', complaint_id=complaint.id) }}">
+      {{ start_form.hidden_tag() }}
+      <div class="mb-3">
+        {{ start_form.notes.label(class="form-label fw-semibold") }}
+        {{ start_form.notes(class="form-control", rows="2", placeholder="Optional initial inspection note...") }}
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        {{ start_form.submit(class="btn btn-primary fw-semibold px-4") }}
+        <a href="{{ url_for('staff.dashboard') }}" class="btn btn-outline-primary px-4">Back to tasks</a>
+      </div>
+    </form>
+  </div>
+{% elif complaint.status == "In progress" %}
+  <div class="fmc-card p-4 mb-4">
+    <form method="post" action="{{ url_for('staff.add_note', complaint_id=complaint.id) }}" class="mb-4 pb-3 border-bottom">
+      {{ note_form.hidden_tag() }}
+      <label for="{{ note_form.notes.id }}" class="form-label fw-semibold">Progress note</label>
+      <div class="row g-2 align-items-center">
+        <div class="col-md-9">
+          {{ note_form.notes(class="form-control", rows="1", placeholder="Inspected the fan and located a faulty regulator.") }}
+        </div>
+        <div class="col-md-3 d-grid">
+          {{ note_form.submit(class="btn btn-outline-primary fw-semibold") }}
+        </div>
+      </div>
+      <div class="form-text mt-2">This adds a timeline entry and keeps the task In progress.</div>
+    </form>
+
+    <form method="post" action="{{ url_for('staff.resolve', complaint_id=complaint.id) }}" enctype="multipart/form-data">
+      {{ resolve_form.hidden_tag() }}
+      <div class="mb-3">
+        {{ resolve_form.resolution_notes.label(class="form-label fw-semibold") }}
+        {{ resolve_form.resolution_notes(class="form-control", rows="3", placeholder="Replaced the faulty regulator and tested all speed settings.") }}
+      </div>
+      <div class="mb-4">
+        {{ resolve_form.completion_photo.label(class="form-label fw-semibold") }}
+        {{ resolve_form.completion_photo(class="form-control") }}
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        {{ resolve_form.submit(class="btn btn-emerald fw-semibold px-4") }}
+        <a href="{{ url_for('staff.dashboard') }}" class="btn btn-outline-primary px-4">Back to tasks</a>
+      </div>
+    </form>
+  </div>
+{% else %}
+  <div class="mb-4">
+    <a href="{{ url_for('staff.dashboard') }}" class="btn btn-outline-primary">Back to tasks</a>
+  </div>
+{% endif %}
+
+<div class="fmc-card p-4">
+  <h2 class="h6 fw-bold mb-3">Repair &amp; activity history</h2>
+  {% for item in complaint.history %}
+    <div class="timeline-item {% if item.to_status in ['Resolved', 'Closed'] %}timeline-done{% endif %}">
+      <div class="fw-semibold small">{{ item.action }}</div>
+      <div class="text-secondary small">{{ item.actor.name }} ({{ item.actor.role }}) &middot; {{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+      {% if item.notes %}<div class="small mt-1">{{ item.notes }}</div>{% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

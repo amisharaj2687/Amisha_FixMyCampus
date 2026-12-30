@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Assign {{ complaint.reference_code }} — FixMyCampus{% endblock %}
+{% block nav_context %}Complaint queue / {{ complaint.reference_code }}{% endblock %}
+{% block content %}
+{% set status_slug = complaint.status|lower|replace(' ', '-') %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <div class="fmc-mono-tag">ADMIN TRIAGE &amp; DISPATCH</div>
+    <h1 class="h3 fw-bold text-white mb-0">Assign {{ complaint.reference_code }}</h1>
+  </div>
+  <span class="status-pill status-{{ status_slug }}">{{ complaint.status }}</span>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="fmc-card p-4 h-100">
+      <h2 class="h5 fw-bold text-white mb-1">{{ complaint.title }}</h2>
+      <p class="small text-secondary mb-2">
+        {{ complaint.student.name }} &nbsp;/&nbsp; {{ complaint.created_at.strftime('%Y-%m-%d %H:%M') }}
+      </p>
+      <p class="fw-semibold text-info small mb-2">{{ complaint.building.name }}, {{ complaint.location_detail }}</p>
+      <p class="mb-3">{{ complaint.description }}</p>
+
+      {% if complaint.photo_filename %}
+        <div class="mb-3">
+          <a href="{{ url_for('uploads.get_uploaded_photo', complaint_id=complaint.id, filename=complaint.photo_filename) }}" target="_blank" class="fw-semibold text-info text-decoration-none small">
+            View original photo &rarr;
+          </a>
+        </div>
+      {% endif %}
+
+      <hr class="border-secondary border-opacity-25" />
+      <h3 class="fmc-mono-tag mb-3">CASE HISTORY</h3>
+      {% for item in complaint.history %}
+        <div class="timeline-item {% if item.to_status in ['Resolved', 'Closed'] %}timeline-done{% endif %}">
+          <div class="d-flex gap-3">
+            <span class="text-secondary small fw-semibold" style="min-width: 44px;">{{ item.created_at.strftime('%H:%M') }}</span>
+            <div class="small">
+              <div class="fw-semibold text-white">{{ item.action }}</div>
+              <div class="text-secondary">{{ item.actor.name }} ({{ item.actor.role }}) &middot; {{ item.created_at.strftime('%Y-%m-%d') }}</div>
+              {% if item.notes %}<div class="text-secondary mt-1">{{ item.notes }}</div>{% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="fmc-card p-4">
+      <div class="fmc-mono-tag mb-1">WORKER ASSIGNMENT</div>
+      <h2 class="h5 fw-bold text-white mb-1">Admin decision</h2>
+      <p class="small text-secondary mb-3">Confirm category and priority, then assign an active technician in that trade.</p>
+
+      <form method="post" action="{{ url_for('admin.triage_complaint', complaint_id=complaint.id) }}" class="mb-4 pb-3 border-bottom border-secondary border-opacity-25">
+        {{ triage_form.hidden_tag() }}
+        <div class="row g-3 align-items-end">
+          <div class="col-md-5">
+            {{ triage_form.category_id.label(class="form-label fw-semibold small") }}
+            {{ triage_form.category_id(class="form-select") }}
+          </div>
+          <div class="col-md-4">
+            {{ triage_form.priority.label(class="form-label fw-semibold small") }}
+            {{ triage_form.priority(class="form-select") }}
+          </div>
+          <div class="col-md-3 d-grid">
+            {{ triage_form.submit(class="btn btn-glass btn-sm fw-semibold") }}
+          </div>
+        </div>
+      </form>
+
+      <div class="danger-note mb-3">
+        Emergency guidance: Use Critical priority only for immediate danger and verify campus emergency services are contacted when needed.
+      </div>
+
+      {% if workloads|length == 0 %}
+        <div class="alert alert-warning mb-3">
+          <strong>No matching worker available:</strong> No active maintenance staff match the
+          <strong>{{ complaint.category.name }}</strong> category. The complaint stays in the queue until you
+          <a href="{{ url_for('admin.manage_users') }}" class="alert-link">activate or add a qualified worker</a>
+          or update the category above.
+        </div>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-glass fw-semibold">Back to queue</a>
+      {% else %}
+        <form method="post" action="{{ url_for('admin.assign_complaint', complaint_id=complaint.id) }}">
+          {{ assign_form.hidden_tag() }}
+          <input type="hidden" name="category_id" value="{{ complaint.category_id }}" />
+          <input type="hidden" name="priority" value="{{ complaint.priority }}" />
+
+          <div class="mb-2">
+            {{ assign_form.staff_id.label(class="form-label fw-semibold") }}
+            {% if suggested %}
+              <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 ms-2">
+                Suggested: {{ suggested.staff.name }} ({{ suggested.active_count }} active jobs)
+              </span>
+            {% endif %}
+            {{ assign_form.staff_id(class="form-select") }}
+            <div class="form-text text-secondary">Showing active {{ complaint.category.name }} staff only.</div>
+          </div>
+
+          <div class="mb-3">
+            {{ assign_form.reason.label(class="form-label fw-semibold") }}
+            {{ assign_form.reason(class="form-control", rows="2", placeholder="Assignment note (required when reassigning)...") }}
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 mb-2">
+            {{ assign_form.submit(class="btn btn-gold fw-semibold px-4") }}
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-glass fw-semibold px-4">Back to queue</a>
+          </div>
+          <div class="small text-secondary">Assignment changes the status to Assigned and alerts the worker and student.</div>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

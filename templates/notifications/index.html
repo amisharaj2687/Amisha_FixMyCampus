@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Updates — FixMyCampus{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 fw-bold mb-0">Updates</h1>
+  <div class="d-flex gap-2">
+    <form method="post" action="{{ url_for('notifications.mark_all_read') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button type="submit" class="btn btn-outline-primary btn-sm fw-semibold">Mark all as read</button>
+    </form>
+    <a href="{{ url_for('notifications.back_to_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back</a>
+  </div>
+</div>
+
+<div class="d-flex flex-column gap-3">
+  {% for entry in notifications %}
+    {% set n = entry.notif %}
+    <div class="fmc-card p-3">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div>
+          <div class="fw-bold">{{ n.message }}</div>
+          <div class="small text-secondary mt-1">
+            {% if n.complaint %}{{ n.complaint.reference_code }} &nbsp;/&nbsp; {% endif %}
+            {{ n.created_at.strftime('%Y-%m-%d %H:%M') }}
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-3 mt-2">
+            {% if entry.link_url %}
+              <a href="{{ entry.link_url }}" class="small fw-semibold text-decoration-none">{{ entry.link_label }}</a>
+            {% endif %}
+            {% if not n.is_read %}
+              <form method="post" action="{{ url_for('notifications.mark_read', notif_id=n.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold">Mark as read</button>
+              </form>
+            {% else %}
+              <span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary border-opacity-50">Read</span>
+            {% endif %}
+          </div>
+        </div>
+        {% if not n.is_read %}
+          <span class="unread-dot mt-1" aria-label="Unread"></span>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <div class="fmc-card p-4 text-center text-secondary">No updates yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}

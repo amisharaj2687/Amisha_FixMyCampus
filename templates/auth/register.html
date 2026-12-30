@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Student registration — FixMyCampus{% endblock %}
+{% block body_class %}fmc-public-body{% endblock %}
+{% block main_class %}fmc-grid-bg py-5{% endblock %}
+{% block alert_wrap_class %}container{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="fmc-dark-panel p-4">
+        <div class="fmc-mono-tag mb-1">NEW ACCOUNT</div>
+        <h1 class="h4 fw-bold text-white mb-3">Student registration</h1>
+        <form method="post" action="{{ url_for('auth.register') }}">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.name.label(class="form-label fw-semibold text-light small") }}
+            {{ form.name(class="form-control fmc-dark-input", placeholder="Riya Sen") }}
+            {% for err in form.name.errors %}
+              <div class="text-warning small mt-1">{{ err }}</div>
+            {% endfor %}
+          </div>
+          <div class="mb-3">
+            {{ form.email.label(class="form-label fw-semibold text-light small") }}
+            {{ form.email(class="form-control fmc-dark-input", placeholder="riya@example.test") }}
+            {% for err in form.email.errors %}
+              <div class="text-warning small mt-1">{{ err }}</div>
+            {% endfor %}
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              {{ form.password.label(class="form-label fw-semibold text-light small") }}
+              {{ form.password(class="form-control fmc-dark-input", placeholder="Minimum 8 characters") }}
+              {% for err in form.password.errors %}
+                <div class="text-warning small mt-1">{{ err }}</div>
+              {% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.confirm_password.label(class="form-label fw-semibold text-light small") }}
+              {{ form.confirm_password(class="form-control fmc-dark-input") }}
+              {% for err in form.confirm_password.errors %}
+                <div class="text-warning small mt-1">{{ err }}</div>
+              {% endfor %}
+            </div>
+          </div>
+          {{ form.submit(class="btn btn-gold w-100 py-2") }}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block footer %}
+<footer class="fmc-public-footer py-3 text-center small">
+  FixMyCampus &mdash; Student Registration
+</footer>
+{% endblock %}

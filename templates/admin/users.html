@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}People and categories — FixMyCampus{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <div class="fmc-mono-tag">DIRECTORY &amp; TRADES</div>
+    <h1 class="h3 fw-bold text-white mb-0">People and categories</h1>
+  </div>
+  <a href="#add-staff-card" class="btn btn-gold fw-semibold px-3">+ Add staff</a>
+</div>
+
+<ul class="nav nav-tabs mb-4">
+  <li class="nav-item">
+    <a class="nav-link active fw-semibold" href="{{ url_for('admin.manage_users') }}">People</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="{{ url_for('admin.manage_categories') }}">Categories</a>
+  </li>
+</ul>
+
+<div class="fmc-card overflow-hidden mb-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 mobile-stack-table">
+      <thead>
+        <tr>
+          <th>Account</th>
+          <th>Role</th>
+          <th>Specialisation</th>
+          <th>Access</th>
+          <th>Manage</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td data-label="Account">
+            <a href="{{ url_for('admin.edit_user', user_id=u.id) }}"
+              class="fw-semibold text-info text-decoration-none">{{ u.name }}</a>
+            <div class="small text-secondary">{{ u.email }}</div>
+          </td>
+          <td data-label="Role">{{ "Maintenance" if u.role == "staff" else u.role|title }}</td>
+          <td data-label="Specialisation">{{ u.department_or_specialty or "N/A" }}</td>
+          <td data-label="Access">
+            {% if u.active %}
+            <span class="status-pill status-resolved">Active</span>
+            {% else %}
+            <span class="status-pill status-reopened">Inactive</span>
+            {% endif %}
+          </td>
+          <td data-label="Manage">
+            <div class="d-flex flex-wrap gap-2 justify-content-end justify-content-sm-start">
+              <a href="{{ url_for('admin.edit_user', user_id=u.id) }}" class="btn btn-sm btn-glass">Edit</a>
+              <form method="post" action="{{ url_for('admin.toggle_user', user_id=u.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn btn-sm btn-outline-warning">
+                  {{ "Disable" if u.active else "Enable" }}
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div id="add-staff-card" class="fmc-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3">Add staff / account</h2>
+      <form method="post" action="{{ url_for('admin.manage_users') }}">
+        {{ form.hidden_tag() }}
+        <div class="mb-2">
+          {{ form.name.label(class="form-label fw-semibold small") }}
+          {{ form.name(class="form-control form-control-sm") }}
+        </div>
+        <div class="mb-2">
+          {{ form.email.label(class="form-label fw-semibold small") }}
+          {{ form.email(class="form-control form-control-sm") }}
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-md-6">
+            {{ form.role.label(class="form-label fw-semibold small") }}
+            {{ form.role(class="form-select form-select-sm") }}
+          </div>
+          <div class="col-md-6">
+            {{ form.department_or_specialty.label(class="form-label fw-semibold small") }}
+            <select name="department_or_specialty" id="{{ form.department_or_specialty.id }}"
+              class="form-select form-select-sm">
+              <option value="">N/A (Non-staff)</option>
+              {% for cat in active_categories %}
+              <option value="{{ cat.name }}">{{ cat.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="mb-3">
+          {{ form.password.label(class="form-label fw-semibold small") }}
+          {{ form.password(class="form-control form-control-sm", placeholder="Minimum 8 characters") }}
+        </div>
+        {{ form.submit(class="btn btn-primary btn-sm fw-semibold") }}
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="fmc-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-2">Categories</h2>
+      <p class="small text-secondary mb-3">
+        {% for c in categories %}{{ c.name }}{% if not c.is_active %} (retired){% endif %}{% if not loop.last %}, {%
+        endif %}{% endfor %}
+      </p>
+      <form method="post" action="{{ url_for('admin.manage_categories') }}" class="row g-2 align-items-end">
+        {{ cat_form.hidden_tag() }}
+        <div class="col-md-7">
+          {{ cat_form.name.label(class="form-label fw-semibold small") }}
+          {{ cat_form.name(class="form-control form-control-sm", placeholder="Carpentry") }}
+        </div>
+        <div class="col-md-5 d-flex gap-2 align-items-center">
+          {{ cat_form.submit(class="btn btn-primary btn-sm fw-semibold") }}
+          <a href="{{ url_for('admin.manage_categories') }}" class="small fw-semibold text-decoration-none">Edit or
+            retire</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

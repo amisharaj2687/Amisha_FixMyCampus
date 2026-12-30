@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {% if current_user.is_authenticated %}
+    <meta name="robots" content="noindex, nofollow" />
+  {% else %}
+    <meta name="description" content="FixMyCampus — Report campus maintenance faults, track live repairs, and verify resolutions." />
+  {% endif %}
+  <title>{% block title %}FixMyCampus — Campus Maintenance & Fault Reporting{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="{{ url_for('static', filename='css/styles.css') }}" rel="stylesheet" />
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <nav class="navbar navbar-expand-lg navbar-dark fmc-navbar sticky-top">
+    <div class="container">
+      <div class="d-flex align-items-center">
+        <a class="navbar-brand d-flex align-items-center gap-2 mb-0" href="{{ url_for('auth.home') }}">
+          <span class="fmc-brand-icon" aria-hidden="true">&#10003;</span>
+          <span class="fmc-brand-wordmark">FixMyCampus</span>
+        </a>
+        {% set nav_ctx %}{% block nav_context %}{% endblock %}{% endset %}
+        {% if nav_ctx.strip() %}
+          <span class="fmc-nav-divider d-none d-sm-inline">|</span>
+          <span class="text-white-50 small d-none d-sm-inline">{{ nav_ctx.strip() }}</span>
+        {% endif %}
+      </div>
+
+      <button class="navbar-toggler btn btn-sm border-light text-white px-2 py-1" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation menu">
+        <span class="small fw-semibold">Menu</span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-lg-4 me-auto mb-2 mb-lg-0 gap-lg-1">
+          {% if current_user.is_authenticated %}
+            {% if current_user.role == 'student' %}
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('student.dashboard') }}">My complaints</a></li>
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('student.new_complaint') }}">New complaint</a></li>
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('notifications.list_notifications') }}">
+                  Updates
+                  {% if unread_notifications_count > 0 %}
+                    <span class="badge bg-warning text-dark">{{ unread_notifications_count }}</span>
+                  {% endif %}
+                </a>
+              </li>
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.profile') }}">Profile</a></li>
+            {% elif current_user.role == 'admin' %}
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.dashboard') }}">Queue</a></li>
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.manage_users') }}">People</a></li>
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.manage_categories') }}">Categories</a></li>
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('reports.index') }}">Reports</a></li>
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('notifications.list_notifications') }}">
+                  Updates
+                  {% if unread_notifications_count > 0 %}
+                    <span class="badge bg-warning text-dark">{{ unread_notifications_count }}</span>
+                  {% endif %}
+                </a>
+              </li>
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.profile') }}">Profile</a></li>
+            {% elif current_user.role == 'staff' %}
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('staff.dashboard') }}">My tasks</a></li>
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('notifications.list_notifications') }}">
+                  Updates
+                  {% if unread_notifications_count > 0 %}
+                    <span class="badge bg-warning text-dark">{{ unread_notifications_count }}</span>
+                  {% endif %}
+                </a>
+              </li>
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.profile') }}">Profile</a></li>
+            {% endif %}
+          {% else %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.home') }}#the-core">01. Core</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.home') }}#portals">02. Portals</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.home') }}#auth-panels">03. Access</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.home') }}#faqs">04. FAQ</a></li>
+          {% endif %}
+        </ul>
+
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+          {% if current_user.is_authenticated %}
+            {% set parts = current_user.name.replace('.', ' ').split() %}
+            {% set initials = (parts[0][0] ~ (parts[1][0] if parts|length > 1 else ''))|upper %}
+            <li class="nav-item d-flex align-items-center gap-2">
+              <span class="navbar-text text-white fw-semibold small">
+                {{ "Maintenance staff" if current_user.role == "staff" else current_user.role|title }}
+              </span>
+              <span class="fmc-avatar" title="{{ current_user.name }}">{{ initials }}</span>
+            </li>
+            <li class="nav-item">
+              <form method="post" action="{{ url_for('auth.logout') }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn btn-outline-light btn-sm">Sign out</button>
+              </form>
+            </li>
+          {% else %}
+            <li class="nav-item"><a class="btn btn-glass btn-sm px-3" href="{{ url_for('auth.login') }}">Sign in</a></li>
+            <li class="nav-item"><a class="btn btn-gold btn-sm px-3" href="{{ url_for('auth.register') }}">Register</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="{% block main_class %}container py-4{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="{% block alert_wrap_class %}{% endblock %}">
+          {% for category, msg in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+              {{ msg }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block footer %}
+  <footer class="fmc-public-footer py-3 text-center small">
+    FixMyCampus &mdash; Campus Maintenance &amp; Fault Tracking
+  </footer>
+  {% endblock %}
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

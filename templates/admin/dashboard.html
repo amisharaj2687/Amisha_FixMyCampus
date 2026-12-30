@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Complaint queue — FixMyCampus{% endblock %}
+{% block nav_context %}Complaint queue{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <div class="fmc-mono-tag">ADMIN OPERATIONS QUEUE</div>
+    <h1 class="h3 fw-bold text-white mb-0">Maintenance overview</h1>
+    <div class="small text-secondary">Total in view: {{ stats.total }} ({{ stats.open }} open, {{ stats.awaiting_review }} awaiting review, {{ stats.closed }} closed)</div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('admin.dashboard', quick='needs_action') }}" class="btn btn-glass btn-sm fw-semibold {% if filters.quick == 'needs_action' %}border-info text-info{% endif %}">
+      Pending &amp; Reopened
+    </a>
+    <a href="{{ url_for('admin.manage_users') }}" class="btn btn-glass btn-sm fw-semibold">Manage staff</a>
+    <a href="{{ url_for('reports.index') }}" class="btn btn-gold btn-sm fw-semibold">Reports &amp; CSV</a>
+  </div>
+</div>
+
+<div class="row row-cols-2 row-cols-md-5 g-3 mb-4">
+  <div class="col">
+    <div class="stat-card p-3">
+      <div class="text-secondary small">Pending</div>
+      <div class="fs-2 fw-bold text-warning">{{ stats.pending }}</div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="stat-card p-3">
+      <div class="text-secondary small">Reopened</div>
+      <div class="fs-2 fw-bold text-danger">{{ stats.reopened }}</div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="stat-card p-3">
+      <div class="text-secondary small">Assigned</div>
+      <div class="fs-2 fw-bold" style="color: #c4b5fd;">{{ stats.assigned }}</div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="stat-card p-3">
+      <div class="text-secondary small">In progress</div>
+      <div class="fs-2 fw-bold text-info">{{ stats.in_progress }}</div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="stat-card p-3">
+      <div class="text-secondary small">Resolved</div>
+      <div class="fs-2 fw-bold text-success">{{ stats.resolved }}</div>
+    </div>
+  </div>
+</div>
+
+<form method="get" action="{{ url_for('admin.dashboard') }}" class="fmc-card p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label for="qInput" class="form-label small fw-semibold mb-1">Search</label>
+      <input id="qInput" type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="ID, title or location" />
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="catSelect" class="form-label small fw-semibold mb-1">Category</label>
+      <select id="catSelect" name="category_id" class="form-select form-select-sm">
+        <option value="">All categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if filters.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="prioSelect" class="form-label small fw-semibold mb-1">Priority</label>
+      <select id="prioSelect" name="priority" class="form-select form-select-sm">
+        <option value="">All priorities</option>
+        {% for pr in ["Critical", "High", "Medium", "Low"] %}
+          <option value="{{ pr }}" {% if filters.priority == pr %}selected{% endif %}>{{ pr }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="stSelect" class="form-label small fw-semibold mb-1">Status</label>
+      <select id="stSelect" name="status" class="form-select form-select-sm">
+        <option value="">All statuses</option>
+        {% for st in ["Pending", "Assigned", "In progress", "Resolved", "Closed", "Reopened"] %}
+          <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="staffSelect" class="form-label small fw-semibold mb-1">Worker</label>
+      <select id="staffSelect" name="staff_id" class="form-select form-select-sm">
+        <option value="">All workers</option>
+        {% for s in staff_members %}
+          <option value="{{ s.id }}" {% if filters.staff_id == s.id %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="fromDate" class="form-label small fw-semibold mb-1">From date</label>
+      <input id="fromDate" type="date" name="date_from" value="{{ filters.date_from }}" class="form-control form-control-sm" />
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="toDate" class="form-label small fw-semibold mb-1">To date</label>
+      <input id="toDate" type="date" name="date_to" value="{{ filters.date_to }}" class="form-control form-control-sm" />
+    </div>
+    <div class="col-md-8 d-flex flex-wrap gap-2 justify-content-md-end">
+      <button type="submit" class="btn btn-primary btn-sm fw-semibold px-3">Apply filters</button>
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-glass btn-sm px-3">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="fmc-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 mobile-stack-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Complaint</th>
+          <th>Building</th>
+          <th>Priority</th>
+          <th>Worker</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in complaints %}
+          {% set status_slug = c.status|lower|replace(' ', '-') %}
+          {% set prio_slug = c.priority|lower %}
+          <tr class="{% if loop.first %}table-row-featured{% endif %}">
+            <td data-label="ID">
+              <a href="{{ url_for('admin.complaint_detail', complaint_id=c.id) }}" class="fw-bold text-info text-decoration-none">
+                {{ c.reference_code }}
+              </a>
+            </td>
+            <td data-label="Complaint">{{ c.title }}</td>
+            <td data-label="Building" class="small text-secondary">{{ c.building.name }}</td>
+            <td data-label="Priority"><span class="status-pill prio-{{ prio_slug }}">{{ c.priority }}</span></td>
+            <td data-label="Worker">{{ c.assigned_staff.name if c.assigned_staff else "Unassigned" }}</td>
+            <td data-label="Status"><span class="status-pill status-{{ status_slug }}">{{ c.status }}</span></td>
+            <td data-label="Action">
+              <a href="{{ url_for('admin.complaint_detail', complaint_id=c.id) }}" class="fw-semibold text-warning text-decoration-none small">Review &rarr;</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-secondary py-4">No matching complaints.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mt-3 small text-secondary gap-2">
+  <span>Showing {{ pagination.start }}&ndash;{{ pagination.end }} of {{ pagination.total }}</span>
+  <div class="d-flex gap-3">
+    {% if pagination.page > 1 %}
+      <a href="{{ url_for('admin.dashboard', page=pagination.page - 1, q=filters.q, category_id=filters.category_id or '', priority=filters.priority, status=filters.status, staff_id=filters.staff_id or '', date_from=filters.date_from, date_to=filters.date_to, quick=filters.quick) }}" class="fw-semibold text-decoration-none">Previous</a>
+    {% else %}
+      <span class="text-muted">Previous</span>
+    {% endif %}
+    {% if pagination.page < pagination.total_pages %}
+      <a href="{{ url_for('admin.dashboard', page=pagination.page + 1, q=filters.q, category_id=filters.category_id or '', priority=filters.priority, status=filters.status, staff_id=filters.staff_id or '', date_from=filters.date_from, date_to=filters.date_to, quick=filters.quick) }}" class="fw-semibold text-decoration-none">Next</a>
+    {% else %}
+      <span class="text-muted">Next</span>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

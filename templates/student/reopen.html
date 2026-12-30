@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Reopen {{ complaint.reference_code }} — FixMyCampus{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+    <div class="fmc-card p-4">
+      <h1 class="h3 fw-bold mb-1">Reopen complaint</h1>
+      <p class="text-secondary mb-4">{{ complaint.reference_code }} &nbsp;/&nbsp; {{ complaint.location_detail }}</p>
+
+      <form method="post" action="{{ url_for('student.reopen', complaint_id=complaint.id) }}">
+        {{ form.hidden_tag() }}
+        <div class="mb-2">
+          {{ form.reason.label(class="form-label fw-semibold") }}
+          {{ form.reason(class="form-control" + (" is-invalid" if form.reason.errors else ""), rows="4", placeholder="The fan stopped again after five minutes of use.") }}
+          {% for err in form.reason.errors %}
+            <div class="invalid-feedback d-block">{{ err }}</div>
+          {% endfor %}
+        </div>
+        <p class="small text-secondary mb-4">Your reason will go to the admin.</p>
+
+        <div class="d-grid gap-2">
+          {{ form.submit(class="btn btn-primary fw-semibold") }}
+          <a href="{{ url_for('student.complaint_detail', complaint_id=complaint.id) }}" class="btn btn-outline-primary fw-semibold">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

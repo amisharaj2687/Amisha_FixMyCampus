@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}My tasks — FixMyCampus{% endblock %}
+{% block nav_context %}My tasks{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <div class="fmc-mono-tag">MAINTENANCE WORKLIST</div>
+    <h1 class="h3 fw-bold text-white mb-0">My tasks</h1>
+    <div class="small text-secondary">{{ current_user.name }} &nbsp;/&nbsp; {{ current_user.department_or_specialty or "Maintenance" }}</div>
+  </div>
+  <div class="btn-group btn-group-sm" role="group" aria-label="Task view switcher">
+    <a href="{{ url_for('staff.dashboard', view='active') }}" class="btn btn-glass {% if view != 'completed' %}border-info text-info{% endif %}">Active work</a>
+    <a href="{{ url_for('staff.dashboard', view='completed') }}" class="btn btn-glass {% if view == 'completed' %}border-info text-info{% endif %}">Completed tasks</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="stat-card p-3">
+      <div class="text-secondary small">Assigned</div>
+      <div class="fs-2 fw-bold" style="color: #c4b5fd;">{{ stats.assigned }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card p-3">
+      <div class="text-secondary small">In progress</div>
+      <div class="fs-2 fw-bold text-primary">{{ stats.in_progress }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card p-3">
+      <div class="text-secondary small">Resolved today</div>
+      <div class="fs-2 fw-bold text-success">{{ stats.resolved_today }}</div>
+    </div>
+  </div>
+</div>
+
+<form method="get" action="{{ url_for('staff.dashboard') }}" class="row g-2 align-items-end mb-4">
+  <input type="hidden" name="view" value="{{ view }}" />
+  <div class="col-md-5">
+    <label for="staffQuery" class="form-label small fw-semibold mb-1">Location or complaint ID</label>
+    <input id="staffQuery" type="text" name="q" value="{{ q }}" class="form-control" placeholder="All locations" />
+  </div>
+  <div class="col-md-4">
+    <label for="staffStatus" class="form-label small fw-semibold mb-1">Status</label>
+    <select id="staffStatus" name="status" class="form-select">
+      <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active work</option>
+      <option value="Assigned" {% if status_filter == 'Assigned' %}selected{% endif %}>Assigned</option>
+      <option value="In progress" {% if status_filter == 'In progress' %}selected{% endif %}>In progress</option>
+      <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed (Resolved &amp; Closed)</option>
+      <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All assigned tasks</option>
+    </select>
+  </div>
+  <div class="col-md-3 d-grid">
+    <button type="submit" class="btn btn-outline-primary fw-semibold">Filter tasks</button>
+  </div>
+</form>
+
+{% if complaints|length == 0 %}
+  <div class="fmc-card p-4 text-center text-secondary">
+    No tasks assigned
+  </div>
+{% else %}
+  <div class="fmc-card overflow-hidden mb-4">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 mobile-stack-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Task</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in complaints %}
+            {% set status_slug = c.status|lower|replace(' ', '-') %}
+            {% set prio_slug = c.priority|lower %}
+            <tr class="{% if loop.first %}table-row-featured{% endif %}">
+              <td data-label="ID">
+                <a href="{{ url_for('staff.complaint_detail', complaint_id=c.id) }}" class="fw-bold text-info text-decoration-none">
+                  {{ c.reference_code }}
+                </a>
+              </td>
+              <td data-label="Task">
+                <div class="text-white fw-semibold">{{ c.title }}</div>
+                <div class="small text-secondary">{{ c.building.name }}, {{ c.location_detail }}</div>
+              </td>
+              <td data-label="Priority"><span class="status-pill prio-{{ prio_slug }}">{{ c.priority }}</span></td>
+              <td data-label="Status"><span class="status-pill status-{{ status_slug }}">{{ c.status }}</span></td>
+              <td data-label="Action">
+                <a href="{{ url_for('staff.complaint_detail', complaint_id=c.id) }}" class="text-warning text-decoration-none fw-semibold small">
+                  {% if c.status == 'Assigned' %}Start work &rarr;{% elif c.status == 'In progress' %}View task &rarr;{% else %}View details &rarr;{% endif %}
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% set active_task = complaints | selectattr("status", "equalto", "In progress") | list | first %}
+  {% if active_task %}
+    <div class="fmc-card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div class="fw-bold">{{ active_task.reference_code }} &nbsp;/&nbsp; {{ active_task.building.name }}, {{ active_task.location_detail }}</div>
+        <a href="{{ url_for('staff.complaint_detail', complaint_id=active_task.id) }}" class="small fw-semibold text-decoration-none">View report and photo</a>
+      </div>
+      <form method="post" action="{{ url_for('staff.resolve', complaint_id=active_task.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <label for="quickRepairNote" class="form-label small fw-semibold">Repair note *</label>
+        <input id="quickRepairNote" type="text" name="resolution_notes" class="form-control mb-3" placeholder="Replaced the faulty component and tested operation." required minlength="10" maxlength="1000" />
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span class="small text-secondary">A repair note is required to resolve the job.</span>
+          <button type="submit" class="btn btn-emerald fw-semibold px-4">Mark resolved</button>
+        </div>
+      </form>
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

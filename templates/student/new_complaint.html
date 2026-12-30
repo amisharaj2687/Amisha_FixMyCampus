@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}New complaint — FixMyCampus{% endblock %}
+{% block nav_context %}New complaint{% endblock %}
+{% block content %}
+<div class="fmc-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h1 class="h4 fw-bold mb-1">Report a campus problem</h1>
+      <p class="small text-secondary mb-0">Give the report a title, describe the problem and its location, and add a photo if useful.</p>
+    </div>
+    <span class="small text-secondary">* Required</span>
+  </div>
+
+  <form method="post" action="{{ url_for('student.new_complaint') }}" enctype="multipart/form-data">
+    {{ form.hidden_tag() }}
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-5">
+        {{ form.title.label(class="form-label fw-semibold small") }}
+        {{ form.title(class="form-control" + (" is-invalid" if form.title.errors else ""), placeholder="Tap will not shut off") }}
+        {% for err in form.title.errors %}
+          <div class="invalid-feedback d-block">{{ err }}</div>
+        {% endfor %}
+      </div>
+      <div class="col-md-3">
+        {{ form.building_id.label(class="form-label fw-semibold small") }}
+        {{ form.building_id(class="form-select" + (" is-invalid" if form.building_id.errors else "")) }}
+        {% for err in form.building_id.errors %}
+          <div class="invalid-feedback d-block">{{ err }}</div>
+        {% endfor %}
+      </div>
+      <div class="col-md-4">
+        {{ form.location_detail.label(class="form-label fw-semibold small") }}
+        {{ form.location_detail(class="form-control" + (" is-invalid" if form.location_detail.errors else ""), placeholder="Floor 2 washroom or West stairwell") }}
+        {% for err in form.location_detail.errors %}
+          <div class="invalid-feedback d-block">{{ err }}</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="mb-3">
+      {{ form.category_id.label(class="form-label fw-semibold small") }}
+      {{ form.category_id(class="form-select" + (" is-invalid" if form.category_id.errors else "")) }}
+      {% for err in form.category_id.errors %}
+        <div class="invalid-feedback d-block">{{ err }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mb-3">
+      {{ form.description.label(class="form-label fw-semibold small") }}
+      {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else ""), rows="4", placeholder="The tap near the washroom still runs even when we turn it all the way off.") }}
+      {% for err in form.description.errors %}
+        <div class="invalid-feedback d-block">{{ err }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mb-3">
+      <label for="{{ form.photo.id }}" class="form-label fw-semibold small">
+        Photo (optional) <span class="text-secondary fw-normal">/ JPEG or PNG up to 5 MB</span>
+      </label>
+      {{ form.photo(class="form-control" + (" is-invalid" if form.photo.errors else "")) }}
+      {% for err in form.photo.errors %}
+        <div class="invalid-feedback d-block">{{ err }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="danger-note mb-4">
+      Immediate danger? Move away and contact campus emergency services directly.
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+      <span class="small text-secondary">You will receive a complaint ID after submission.</span>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+        {{ form.submit(class="btn btn-primary fw-semibold px-4") }}
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

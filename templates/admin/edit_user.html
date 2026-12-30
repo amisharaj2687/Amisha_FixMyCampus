@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ user.name }} — FixMyCampus{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="fmc-card p-4">
+      <h1 class="h4 fw-bold mb-1">Edit account: {{ user.name }}</h1>
+      <p class="text-secondary small mb-4">{{ user.email }} &bull; {{ "Maintenance" if user.role == "staff" else user.role|title }}</p>
+      <form method="post" action="{{ url_for('admin.edit_user', user_id=user.id) }}">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          {{ form.name.label(class="form-label fw-semibold") }}
+          {{ form.name(class="form-control") }}
+        </div>
+        {% if user.role == "staff" %}
+          <div class="mb-3">
+            {{ form.department_or_specialty.label(class="form-label fw-semibold") }}
+            <select name="department_or_specialty" id="{{ form.department_or_specialty.id }}" class="form-select">
+              {% for cat in active_categories %}
+                <option value="{{ cat.name }}" {% if user.department_or_specialty == cat.name %}selected{% endif %}>{{ cat.name }}</option>
+              {% endfor %}
+            </select>
+            <div class="form-text">Transfer Assigned and In progress jobs before changing category.</div>
+          </div>
+        {% endif %}
+        <div class="d-flex gap-2">
+          {{ form.submit(class="btn btn-primary fw-semibold") }}
+          <a href="{{ url_for('admin.manage_users') }}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Profile — FixMyCampus{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-4">Profile</h1>
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="fmc-card p-4">
+      <h2 class="h5 fw-bold mb-3">Account Details</h2>
+      <form method="post" action="{{ url_for('auth.profile') }}">
+        {{ profile_form.hidden_tag() }}
+        <div class="mb-3">
+          {{ profile_form.name.label(class="form-label fw-semibold") }}
+          {{ profile_form.name(class="form-control") }}
+        </div>
+        <div class="mb-3">
+          <label for="readonlyEmail" class="form-label fw-semibold">Email</label>
+          <input id="readonlyEmail" type="text" class="form-control" value="{{ current_user.email }}" readonly disabled />
+        </div>
+        <div class="mb-3">
+          <label for="readonlyRole" class="form-label fw-semibold">Role</label>
+          <input id="readonlyRole" type="text" class="form-control" value="{{ current_user.role|title }}" readonly disabled />
+        </div>
+        <div class="mb-3">
+          {{ profile_form.department_or_specialty.label(class="form-label fw-semibold") }}
+          {{ profile_form.department_or_specialty(class="form-control") }}
+        </div>
+        <div class="mb-3">
+          {{ profile_form.phone.label(class="form-label fw-semibold") }}
+          {{ profile_form.phone(class="form-control") }}
+        </div>
+        {{ profile_form.submit(class="btn btn-primary fw-semibold") }}
+      </form>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="fmc-card p-4">
+      <h2 class="h5 fw-bold mb-3">Change Password</h2>
+      <form method="post" action="{{ url_for('auth.change_password') }}">
+        {{ password_form.hidden_tag() }}
+        <div class="mb-3">
+          {{ password_form.current_password.label(class="form-label fw-semibold") }}
+          {{ password_form.current_password(class="form-control") }}
+        </div>
+        <div class="mb-3">
+          {{ password_form.new_password.label(class="form-label fw-semibold") }}
+          {{ password_form.new_password(class="form-control", placeholder="Minimum 8 characters") }}
+        </div>
+        <div class="mb-3">
+          {{ password_form.confirm_password.label(class="form-label fw-semibold") }}
+          {{ password_form.confirm_password(class="form-control") }}
+        </div>
+        {{ password_form.submit(class="btn btn-outline-primary fw-semibold") }}
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

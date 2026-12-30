@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+{% block title %}FixMyCampus — Campus Maintenance &amp; Fault Telemetry{% endblock %}
+{% block body_class %}fmc-public-body{% endblock %}
+{% block main_class %}fmc-grid-bg{% endblock %}
+{% block alert_wrap_class %}container pt-3{% endblock %}
+
+{% block content %}
+<!-- HERO STAGE (inspired by AUREON 00:00 frame) -->
+<section class="container py-5">
+  <div class="fmc-hero-stage fmc-grid-bg p-4 p-lg-5">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <div class="fmc-mono-tag mb-2">CAMPUS INFRASTRUCTURE &amp; FAULT TELEMETRY</div>
+        <h1 class="display-3 fmc-gold-title mb-2">FIXMYCAMPUS</h1>
+        <p class="lead text-light opacity-75 mb-4">
+          Report a fault, track live dispatch, and verify every campus repair through one auditable lifecycle.
+        </p>
+
+        <div class="fmc-hud-strip mb-4">
+          <div class="fmc-hud-metric">
+            <strong>{{ live_stats.total }}</strong>
+            <span>Cases Tracked</span>
+          </div>
+          <div class="fmc-hud-metric">
+            <strong>{{ live_stats.resolved }}</strong>
+            <span>Verified Fixes</span>
+          </div>
+          <div class="fmc-hud-metric">
+            <strong>{{ live_stats.staff }}</strong>
+            <span>Active Technicians</span>
+          </div>
+          <div class="fmc-hud-metric">
+            <strong>{{ live_stats.buildings }} / {{ live_stats.categories }}</strong>
+            <span>Buildings / Trades</span>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-3">
+          <a href="#auth-panels" class="btn btn-gold px-4 py-2">OPEN PORTAL ACCESS &rarr;</a>
+          <a href="#the-core" class="btn btn-glass px-4 py-2">EXPLORE ARCHITECTURE &rarr;</a>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="fmc-dark-panel p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="fmc-mono-tag">LIVE WORKFLOW PREVIEW</span>
+            <span class="fmc-live-pill"><span class="fmc-pulse-dot"></span>SQLITE SYNC</span>
+          </div>
+          <svg viewBox="0 0 360 225" class="w-100" role="img" aria-label="FixMyCampus live workflow blueprint">
+            <rect x="8" y="8" width="344" height="209" rx="12" fill="#060d1a" stroke="#1e3a5f" />
+            <line x1="28" y1="62" x2="332" y2="62" stroke="#1e3a5f" stroke-dasharray="4 4" />
+            <text x="28" y="40" fill="#38bdf8" font-size="10" font-family="monospace">REF: FMC-1042</text>
+            <text x="220" y="40" fill="#e5b84b" font-size="10" font-family="monospace">PRIORITY: HIGH</text>
+            <rect x="28" y="78" width="144" height="44" rx="8" fill="#0f2038" stroke="#38bdf8" stroke-opacity="0.45" />
+            <text x="42" y="97" fill="#94a3b8" font-size="8.5" font-family="monospace">01. STUDENT REPORT</text>
+            <text x="42" y="112" fill="#ffffff" font-size="10.5" font-weight="700" font-family="sans-serif">Tap Leak ·
+              Hostel B</text>
+            <path d="M174 100h16" stroke="#e5b84b" stroke-width="2" />
+            <rect x="192" y="78" width="140" height="44" rx="8" fill="#0f2038" stroke="#e5b84b" stroke-opacity="0.55" />
+            <text x="204" y="97" fill="#94a3b8" font-size="8.5" font-family="monospace">02. ADMIN DISPATCH</text>
+            <text x="204" y="112" fill="#e5b84b" font-size="10.5" font-weight="700" font-family="sans-serif">Matched ·
+              Plumbing</text>
+            <rect x="28" y="142" width="144" height="46" rx="8" fill="#0f2038" stroke="#14b8a6" stroke-opacity="0.5" />
+            <text x="42" y="161" fill="#94a3b8" font-size="8.5" font-family="monospace">03. TECH RESOLUTION</text>
+            <text x="42" y="176" fill="#5eead4" font-size="10.5" font-weight="700" font-family="sans-serif">Notes +
+              Photo Proof</text>
+            <path d="M174 165h16" stroke="#22c55e" stroke-width="2" />
+            <rect x="192" y="142" width="140" height="46" rx="8" fill="#0a2e25" stroke="#22c55e"
+              stroke-opacity="0.65" />
+            <text x="204" y="161" fill="#86efac" font-size="8.5" font-family="monospace">04. STUDENT VERIFIED</text>
+            <text x="204" y="176" fill="#ffffff" font-size="10.5" font-weight="700" font-family="sans-serif">Closed or
+              Reopened</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 01. THE CORE (inspired by AUREON 00:02 frame) -->
+<section id="the-core" class="container py-5">
+  <div class="row g-4 align-items-center">
+    <div class="col-lg-6">
+      <div class="fmc-mono-tag mb-2">01. SYSTEM ARCHITECTURE</div>
+      <h2 class="display-6 fw-bold text-white mb-3">01. THE CORE</h2>
+      <p class="text-secondary mb-4">
+        Every maintenance ticket shares one immutable SQLite audit trail across Student, Admin, and Maintenance Staff
+        portals — enforcing server-side transitions, Pillow photo validation, and least-privilege access.
+      </p>
+      <div class="fmc-dark-panel p-4">
+        <div class="fmc-mono-tag mb-3">STATE MACHINE: 7-STEP LIFECYCLE</div>
+        <div class="d-flex flex-wrap gap-2 align-items-center small">
+          <span class="status-pill status-pending">Pending</span>
+          <span class="text-secondary">&rarr;</span>
+          <span class="status-pill status-assigned">Assigned</span>
+          <span class="text-secondary">&rarr;</span>
+          <span class="status-pill status-in-progress">In progress</span>
+          <span class="text-secondary">&rarr;</span>
+          <span class="status-pill status-resolved">Resolved</span>
+          <span class="text-secondary">&rarr;</span>
+          <span class="status-pill status-closed">Closed</span>
+          <span class="text-secondary">/</span>
+          <span class="status-pill status-reopened">Reopened</span>
+        </div>
+        <p class="small text-secondary mt-3 mb-0">
+          Reopening retains the exact same <code>FMC-XXXX</code> reference ID and preserves all prior repair notes and
+          evidence.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="d-flex flex-column gap-3">
+        <div class="fmc-spec-item">
+          <div class="fmc-mono-tag">01. ZERO-JS RELIABLE FORMS</div>
+          <div class="fw-bold text-white">Flask-WTF + Server Validation</div>
+          <div class="small text-secondary">Every submission, assignment, repair update, and CSV export works directly
+            via standard HTTP forms with CSRF protection.</div>
+        </div>
+        <div class="fmc-spec-item">
+          <div class="fmc-mono-tag">02. CATEGORY-MATCHED DISPATCH</div>
+          <div class="fw-bold text-white">Lowest-Workload Staff Suggestion</div>
+          <div class="small text-secondary">Automatically suggests active technicians matching the trade with fewest
+            active jobs, enforcing fair queue balance.</div>
+        </div>
+        <div class="fmc-spec-item">
+          <div class="fmc-mono-tag">03. PROTECTED MEDIA VAULT</div>
+          <div class="fw-bold text-white">Pillow JPEG/PNG Inspection (&le; 5 MB)</div>
+          <div class="small text-secondary">Uploads are verified with Pillow and stored outside <code>static/</code>,
+            served only after role and ownership checks.</div>
+        </div>
+        <div class="fmc-spec-item">
+          <div class="fmc-mono-tag">04. CONTINUITY &amp; REPORTING</div>
+          <div class="fw-bold text-white">Soft-Deactivation &amp; Filtered CSV</div>
+          <div class="small text-secondary">Accounts and categories deactivate without erasing history, while reports
+            compute live resolution rates and mean repair time.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02. THREE PORTALS (inspired by AUREON 00:04 frame) -->
+<section id="portals" class="container py-4">
+  <div class="fmc-speed-band p-4 p-lg-5 text-center">
+    <div class="fmc-mono-tag mb-2">02. UNIFIED ROLE EXPERIENCE</div>
+    <h2 class="h1 fw-bold text-white mb-2">THE FUTURE OF CAMPUS CARE</h2>
+    <p class="text-light opacity-75 mx-auto mb-4" style="max-width: 640px;">
+      "No informal messages. No lost tickets. Pure accountability from fault report to verified resolution."
+    </p>
+    <div class="row g-3 text-start mb-4">
+      <div class="col-md-4">
+        <div class="fmc-dark-panel p-4 h-100">
+          <div class="fmc-mono-tag mb-2">PORTAL 01: STUDENT</div>
+          <h3 class="h5 fw-bold text-white">Report &amp; Verify</h3>
+          <p class="small text-secondary mb-0">Submit issues with building/area &amp; photo, receive an
+            <code>FMC-XXXX</code> receipt, track live updates, confirm repairs with feedback, or reopen with a reason.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="fmc-dark-panel p-4 h-100">
+          <div class="fmc-mono-tag mb-2">PORTAL 02: ADMIN</div>
+          <h3 class="h5 fw-bold text-white">Triage &amp; Dispatch</h3>
+          <p class="small text-secondary mb-0">Monitor the priority-sorted queue, verify categories and urgency, assign
+            category-matched workers, manage people/categories, and export CSVs.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="fmc-dark-panel p-4 h-100">
+          <div class="fmc-mono-tag mb-2">PORTAL 03: MAINTENANCE</div>
+          <h3 class="h5 fw-bold text-white">Repair &amp; Document</h3>
+          <p class="small text-secondary mb-0">Access strictly assigned tasks, start work, log timestamped progress
+            notes, attach completion photos, and mark repairs Resolved.</p>
+        </div>
+      </div>
+    </div>
+    <a href="#auth-panels" class="btn btn-gold px-4 py-2">SIGN IN TO YOUR PORTAL &rarr;</a>
+  </div>
+</section>
+
+<!-- 03. LIVE SIGN IN & REGISTRATION (inspired by AUREON 00:06-00:08) -->
+<section id="auth-panels" class="container py-5">
+  <div class="mb-4">
+    <div class="fmc-mono-tag mb-1">03. PORTAL AUTHENTICATION</div>
+    <h2 class="h2 fw-bold text-white mb-1">Sign in or create a student account</h2>
+    <p class="text-secondary small mb-0">Shared sign-in routes you automatically to your role dashboard.</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="fmc-dark-panel p-4 h-100">
+        <h3 class="h4 fw-bold text-white mb-3">Sign in</h3>
+        <form method="post" action="{{ url_for('auth.login') }}">
+          {{ login_form.hidden_tag() }}
+          <div class="mb-3">
+            {{ login_form.email.label(class="form-label small fw-semibold text-light") }}
+            {{ login_form.email(class="form-control fmc-dark-input", placeholder="riya@student.edu") }}
+          </div>
+          <div class="mb-3">
+            {{ login_form.password.label(class="form-label small fw-semibold text-light") }}
+            {{ login_form.password(class="form-control fmc-dark-input", placeholder="••••••••") }}
+          </div>
+          {{ login_form.submit(class="btn btn-gold w-100 py-2") }}
+        </form>
+        <div class="mt-3">
+          <a href="{{ url_for('auth.register') }}" class="text-info text-decoration-none small fw-semibold">
+            New student? Create an account
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="fmc-dark-panel p-4 h-100">
+        <h3 class="h4 fw-bold text-white mb-3">Student registration</h3>
+        <form method="post" action="{{ url_for('auth.register') }}">
+          {{ register_form.hidden_tag() }}
+          <div class="mb-3">
+            {{ register_form.name.label(class="form-label small fw-semibold text-light") }}
+            {{ register_form.name(class="form-control fmc-dark-input", placeholder="Riya Sen") }}
+          </div>
+          <div class="mb-3">
+            {{ register_form.email.label(class="form-label small fw-semibold text-light") }}
+            {{ register_form.email(class="form-control fmc-dark-input", placeholder="riya@example.test") }}
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              {{ register_form.password.label(class="form-label small fw-semibold text-light") }}
+              {{ register_form.password(class="form-control fmc-dark-input", placeholder="Minimum 8 characters") }}
+            </div>
+            <div class="col-md-6">
+              {{ register_form.confirm_password.label(class="form-label small fw-semibold text-light") }}
+              {{ register_form.confirm_password(class="form-control fmc-dark-input", placeholder="Repeat password") }}
+            </div>
+          </div>
+          {{ register_form.submit(class="btn btn-primary w-100 fw-semibold py-2") }}
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04. FAQ -->
+<section id="faqs" class="container pb-5">
+  <div class="fmc-dark-panel p-4">
+    <div class="fmc-mono-tag mb-2">04. SYSTEM FAQ</div>
+    <div class="row g-4 small">
+      <div class="col-md-4">
+        <strong class="text-white d-block mb-1">Who can view my complaint?</strong>
+        <p class="text-secondary mb-0">Only you, campus administrators, and the currently assigned technician. Private
+          reports carry <code>noindex</code> directives.</p>
+      </div>
+      <div class="col-md-4">
+        <strong class="text-white d-block mb-1">What if a repair fails again?</strong>
+        <p class="text-secondary mb-0">Click <em>Reopen with reason</em> to return the exact same <code>FMC-XXXX</code>
+          ticket to the admin queue with full history intact.</p>
+      </div>
+      <div class="col-md-4">
+        <strong class="text-white d-block mb-1">How are repairs verified?</strong>
+        <p class="text-secondary mb-0">After maintenance staff upload resolution notes and proof, students confirm the
+          fix or reopen the same ticket ID.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block footer %}
+<footer class="fmc-public-footer py-5">
+  <div class="container">
+    <div class="row g-4 mb-4">
+      <div class="col-md-6">
+        <div class="fmc-brand-wordmark fmc-gold-title fs-5 mb-2">FIXMYCAMPUS</div>
+        <p class="small text-secondary mb-0">
+          Centralized campus maintenance management built with Flask, SQLite, Bootstrap 5, and role-enforced audit
+          trails.
+        </p>
+      </div>
+      <div class="col-6 col-md-3 small">
+        <div class="fmc-mono-tag mb-2">NAVIGATION</div>
+        <ul class="list-unstyled d-flex flex-column gap-1">
+          <li><a href="#the-core" class="text-secondary text-decoration-none">01. Core Architecture</a></li>
+          <li><a href="#portals" class="text-secondary text-decoration-none">02. Role Portals</a></li>
+          <li><a href="#auth-panels" class="text-secondary text-decoration-none">03. Sign In &amp; Register</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-3 small">
+        <div class="fmc-mono-tag mb-2">PORTAL ACCESS</div>
+        <ul class="list-unstyled d-flex flex-column gap-1">
+          <li><a href="{{ url_for('auth.login') }}" class="text-secondary text-decoration-none">Sign in</a></li>
+          <li><a href="{{ url_for('auth.register') }}" class="text-secondary text-decoration-none">Student registration</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-top border-secondary border-opacity-25 pt-3 d-flex flex-wrap justify-content-between small">
+      <span>FLASK + SQLITE + PILLOW</span>
+      <span>CORE WORKFLOWS OPERATE WITHOUT JAVASCRIPT</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}
