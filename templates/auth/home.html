@@ -88,22 +88,18 @@
         Every maintenance ticket shares one immutable SQLite audit trail across Student, Admin, and Maintenance Staff
         portals — enforcing server-side transitions, Pillow photo validation, and least-privilege access.
       </p>
+      <div class="fmc-dark-panel p-4 mb-3">
+        <div class="fmc-mono-tag mb-2">CAMPUS INFRASTRUCTURE NETWORK</div>
+        <img src="{{ url_for('static', filename='images/campus-architecture.svg') }}"
+             alt="FixMyCampus smart campus maintenance network across Academic Block A, Hostel Block B, Science Lab, and Central Library"
+             class="img-fluid rounded border border-secondary border-opacity-25" />
+      </div>
       <div class="fmc-dark-panel p-4">
         <div class="fmc-mono-tag mb-3">STATE MACHINE: 7-STEP LIFECYCLE</div>
-        <div class="d-flex flex-wrap gap-2 align-items-center small">
-          <span class="status-pill status-pending">Pending</span>
-          <span class="text-secondary">&rarr;</span>
-          <span class="status-pill status-assigned">Assigned</span>
-          <span class="text-secondary">&rarr;</span>
-          <span class="status-pill status-in-progress">In progress</span>
-          <span class="text-secondary">&rarr;</span>
-          <span class="status-pill status-resolved">Resolved</span>
-          <span class="text-secondary">&rarr;</span>
-          <span class="status-pill status-closed">Closed</span>
-          <span class="text-secondary">/</span>
-          <span class="status-pill status-reopened">Reopened</span>
-        </div>
-        <p class="small text-secondary mt-3 mb-0">
+        <img src="{{ url_for('static', filename='images/lifecycle-visual.svg') }}"
+             alt="7-step complaint workflow from Pending to Assigned, In progress, Resolved, Closed, and Reopened"
+             class="img-fluid rounded border border-secondary border-opacity-25 mb-3" />
+        <p class="small text-secondary mb-0">
           Reopening retains the exact same <code>FMC-XXXX</code> reference ID and preserves all prior repair notes and
           evidence.
         </p>
@@ -151,7 +147,11 @@
     </p>
     <div class="row g-3 text-start mb-4">
       <div class="col-md-4">
-        <div class="fmc-dark-panel p-4 h-100">
+        <div class="fmc-dark-panel p-4 h-100 d-flex flex-column">
+          <div class="fmc-preview-frame mb-3">
+            <img src="{{ url_for('static', filename='images/screenshots/student-dashboard.png') }}"
+                 alt="Student dashboard screenshot showing complaint list and status tracking" />
+          </div>
           <div class="fmc-mono-tag mb-2">PORTAL 01: STUDENT</div>
           <h3 class="h5 fw-bold text-white">Report &amp; Verify</h3>
           <p class="small text-secondary mb-0">Submit issues with building/area &amp; photo, receive an
@@ -160,7 +160,11 @@
         </div>
       </div>
       <div class="col-md-4">
-        <div class="fmc-dark-panel p-4 h-100">
+        <div class="fmc-dark-panel p-4 h-100 d-flex flex-column">
+          <div class="fmc-preview-frame mb-3">
+            <img src="{{ url_for('static', filename='images/screenshots/admin-queue.png') }}"
+                 alt="Admin operations queue screenshot showing priority filters and ticket dispatch" />
+          </div>
           <div class="fmc-mono-tag mb-2">PORTAL 02: ADMIN</div>
           <h3 class="h5 fw-bold text-white">Triage &amp; Dispatch</h3>
           <p class="small text-secondary mb-0">Monitor the priority-sorted queue, verify categories and urgency, assign
@@ -168,7 +172,11 @@
         </div>
       </div>
       <div class="col-md-4">
-        <div class="fmc-dark-panel p-4 h-100">
+        <div class="fmc-dark-panel p-4 h-100 d-flex flex-column">
+          <div class="fmc-preview-frame mb-3">
+            <img src="{{ url_for('static', filename='images/screenshots/staff-worklist.png') }}"
+                 alt="Maintenance staff worklist screenshot showing assigned repair tasks" />
+          </div>
           <div class="fmc-mono-tag mb-2">PORTAL 03: MAINTENANCE</div>
           <h3 class="h5 fw-bold text-white">Repair &amp; Document</h3>
           <p class="small text-secondary mb-0">Access strictly assigned tasks, start work, log timestamped progress

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="FixMyCampus Smart Campus Maintenance Network">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071226" />
+      <stop offset="100%" stop-color="#040914" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e5b84b" />
+      <stop offset="100%" stop-color="#facc15" />
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#14b8a6" />
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255,255,255,0.045)" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <rect width="640" height="420" rx="18" fill="url(#bgGrad)" stroke="rgba(56,189,248,0.22)" />
+  <rect width="640" height="420" rx="18" fill="url(#grid)" />
+
+  <!-- Subtle Glows -->
+  <circle cx="170" cy="140" r="110" fill="rgba(56,189,248,0.08)" />
+  <circle cx="470" cy="270" r="120" fill="rgba(229,184,75,0.08)" />
+
+  <!-- Connection Links -->
+  <path d="M185 150 L320 205 L465 135" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 5" opacity="0.7" />
+  <path d="M185 280 L320 205 L465 285" fill="none" stroke="#e5b84b" stroke-width="2" stroke-dasharray="6 5" opacity="0.7" />
+
+  <!-- Building 1: Academic Block A -->
+  <g transform="translate(55,82)">
+    <rect width="160" height="96" rx="12" fill="#0b1a30" stroke="rgba(56,189,248,0.45)" />
+    <rect x="14" y="16" width="34" height="34" rx="8" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" />
+    <path d="M31 24 L25 34 H32 L29 42 L38 31 H31 Z" fill="#38bdf8" />
+    <text x="58" y="30" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Academic Block A</text>
+    <text x="58" y="47" fill="#94a3b8" font-family="monospace" font-size="10">ELECTRICAL · ROOM 204</text>
+    <rect x="14" y="64" width="76" height="20" rx="10" fill="rgba(245,158,11,0.18)" stroke="rgba(245,158,11,0.4)" />
+    <text x="26" y="78" fill="#fcd34d" font-family="system-ui, sans-serif" font-size="10" font-weight="600">FMC-0001</text>
+    <text x="100" y="78" fill="#38bdf8" font-family="monospace" font-size="10">PRIORITY: MED</text>
+  </g>
+
+  <!-- Building 2: Hostel Block B -->
+  <g transform="translate(425,72)">
+    <rect width="165" height="96" rx="12" fill="#0b1a30" stroke="rgba(20,184,166,0.45)" />
+    <rect x="14" y="16" width="34" height="34" rx="8" fill="rgba(20,184,166,0.16)" stroke="#14b8a6" />
+    <path d="M31 23 C31 23 24 31 24 36 A7 7 0 0 0 38 36 C38 31 31 23 31 23 Z" fill="#14b8a6" />
+    <text x="58" y="30" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Hostel Block B</text>
+    <text x="58" y="47" fill="#94a3b8" font-family="monospace" font-size="10">PLUMBING · WING 2</text>
+    <rect x="14" y="64" width="84" height="20" rx="10" fill="rgba(16,185,129,0.18)" stroke="rgba(16,185,129,0.4)" />
+    <text x="24" y="78" fill="#86efac" font-family="system-ui, sans-serif" font-size="10" font-weight="600">M. Ali Assigned</text>
+  </g>
+
+  <!-- Center Hub: FixMyCampus Operations Core -->
+  <g transform="translate(230,164)">
+    <rect width="180" height="86" rx="14" fill="#0f2342" stroke="url(#goldGrad)" stroke-width="1.6" />
+    <circle cx="28" cy="28" r="12" fill="url(#cyanGrad)" />
+    <path d="M23 28 L27 32 L34 24" fill="none" stroke="#050a14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="48" y="27" fill="#e5b84b" font-family="monospace" font-size="10" font-weight="700">DISPATCH CORE</text>
+    <text x="48" y="42" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="800">FixMyCampus</text>
+    <text x="16" y="64" fill="#cbd5e1" font-family="monospace" font-size="10">ROLE ACCESS · AUDIT TRAIL</text>
+    <text x="16" y="77" fill="#38bdf8" font-family="monospace" font-size="9.5">LOWEST-WORKLOAD MATCHING</text>
+  </g>
+
+  <!-- Building 3: Science Lab -->
+  <g transform="translate(55,256)">
+    <rect width="160" height="96" rx="12" fill="#0b1a30" stroke="rgba(229,184,75,0.42)" />
+    <rect x="14" y="16" width="34" height="34" rx="8" fill="rgba(229,184,75,0.14)" stroke="#e5b84b" />
+    <rect x="23" y="25" width="16" height="12" rx="2" fill="none" stroke="#e5b84b" stroke-width="2" />
+    <path d="M27 41 H35" stroke="#e5b84b" stroke-width="2" stroke-linecap="round" />
+    <text x="58" y="30" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Science Lab</text>
+    <text x="58" y="47" fill="#94a3b8" font-family="monospace" font-size="10">IT &amp; TECHNICAL</text>
+    <rect x="14" y="64" width="88" height="20" rx="10" fill="rgba(56,189,248,0.16)" stroke="rgba(56,189,248,0.38)" />
+    <text x="25" y="78" fill="#7dd3fc" font-family="system-ui, sans-serif" font-size="10" font-weight="600">Photo Verified</text>
+  </g>
+
+  <!-- Building 4: Central Library -->
+  <g transform="translate(425,256)">
+    <rect width="165" height="96" rx="12" fill="#0b1a30" stroke="rgba(16,185,129,0.45)" />
+    <rect x="14" y="16" width="34" height="34" rx="8" fill="rgba(16,185,129,0.16)" stroke="#10b981" />
+    <path d="M23 36 L28 31 L32 34 L39 26" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="58" y="30" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Central Library</text>
+    <text x="58" y="47" fill="#94a3b8" font-family="monospace" font-size="10">CIVIL &amp; FURNITURE</text>
+    <rect x="14" y="64" width="96" height="20" rx="10" fill="rgba(16,185,129,0.18)" stroke="rgba(16,185,129,0.45)" />
+    <text x="25" y="78" fill="#86efac" font-family="system-ui, sans-serif" font-size="10" font-weight="600">Student Confirmed</text>
+  </g>
+
+  <!-- Bottom Telemetry Legend -->
+  <text x="32" y="392" fill="#64748b" font-family="monospace" font-size="10">CENTRALIZED CAMPUS INFRASTRUCTURE · FLASK + SQLITE + PILLOW · 7 MAINTENANCE TRADES</text>
+</svg>
+

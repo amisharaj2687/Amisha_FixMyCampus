@@ -504,3 +504,22 @@ textarea:focus-visible {
   background: linear-gradient(90deg, var(--fmc-teal), var(--fmc-cyan));
   border-radius: 999px;
 }
+
+.fmc-preview-frame {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: #040914;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.fmc-preview-frame:hover {
+  transform: translateY(-2px);
+  border-color: var(--fmc-gold);
+}
+
+.fmc-preview-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
